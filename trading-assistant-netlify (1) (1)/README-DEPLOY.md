@@ -3,6 +3,7 @@
    (CLI alternative: `npm i -g netlify-cli && netlify deploy --prod`). Drag-and-drop may skip the functions.
 2. Site settings → Environment variables (redeploy after changing):
    - `TWELVE_DATA_KEY`  – gold/forex candles (twelvedata.com). Crypto works without any key (Binance).
+   - `METAAPI_TOKEN`, `METAAPI_ACCOUNT_ID` (and `METAAPI_REGION`, default `new-york`) – MT5 data via MetaApi. Optional `MT5_SYMBOLS` (comma list, default `XAUUSD,EURUSD,GBPUSD,USDJPY`).
    - `ANTHROPIC_API_KEY` – AI analyst tab. Optional `ANTHROPIC_MODEL` to override the default model.
 3. Tests: `node test/engine.test.js && node test/backtest.test.js`
 
