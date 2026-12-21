@@ -28,7 +28,8 @@ label{display:block;color:var(--mu);font-size:12px;margin-top:6px}label input{wi
 <script src="engine.js"></script><script>
 const INS=[['BTCUSDT','Bitcoin','b',1],['ETHUSDT','Ethereum','b',1],['SOLUSDT','Solana','b',1],['XAU/USD','Gold','t',100],['XAG/USD','Silver','t',5000],
 ['EUR/USD','EUR/USD','t',1e5],['GBP/USD','GBP/USD','t',1e5],['USD/JPY','USD/JPY','t',1e5],['GBP/JPY','GBP/JPY','t',1e5],['AUD/USD','AUD/USD','t',1e5],
-['USD/CAD','USD/CAD','t',1e5],['USD/CHF','USD/CHF','t',1e5],['NZD/USD','NZD/USD','t',1e5]];
+['USD/CAD','USD/CAD','t',1e5],['USD/CHF','USD/CHF','t',1e5],['NZD/USD','NZD/USD','t',1e5],
+['XAUUSD','Gold (MT5)','m',100],['EURUSD','EUR/USD (MT5)','m',1e5],['GBPUSD','GBP/USD (MT5)','m',1e5],['USDJPY','USD/JPY (MT5)','m',1e5]];
 const TF={'15m':{s:900,b:'15m',t:'15min'},'1h':{s:3600,b:'1h',t:'1h'},'4h':{s:14400,b:'4h',t:'4h'}};
 const $=id=>document.getElementById(id),sel=$('sym');INS.forEach(i=>sel.add(new Option(i[1]+' ('+i[0]+')',i[0])));
 const chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#14181a'},textColor:'#9aa5a8'},grid:{vertLines:{color:'#1d2326'},horzLines:{color:'#1d2326'}},timeScale:{timeVisible:true},autoSize:true});
@@ -36,7 +37,7 @@ const series=chart.addCandlestickSeries({upColor:'#10b981',downColor:'#e5575a',b
 async function load(ins,tf){const T=TF[tf];let candles,provider;
  if(ins[2]==='b'){let r;for(const h of['data-api.binance.vision','api.binance.com']){try{r=await fetch(`https://${h}/api/v3/klines?symbol=${ins[0]}&interval=${T.b}&limit=300`);if(r.ok)break}catch(e){}}
   if(!r||!r.ok)throw new Error('Binance unavailable');candles=(await r.json()).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));provider='Binance'}
- else{const r=await fetch(`/api/candles?symbol=${encodeURIComponent(ins[0])}&interval=${T.t}`),d=await r.json();if(!r.ok)throw new Error(d.error||'data error');candles=d.candles;provider=d.provider}
+ else{const r=await fetch(ins[2]==='m'?`/api/mt5?symbol=${ins[0]}&tf=${tf}&count=300`:`/api/candles?symbol=${encodeURIComponent(ins[0])}&interval=${T.t}`),d=await r.json();if(!r.ok)throw new Error(d.error||'data error');candles=d.candles;provider=d.provider}
  const now=Date.now()/1000;return{candles:candles.filter(c=>c.t+T.s<=now),provider}}   // closed candles only
 function row(k,v,c){return`<tr><td>${k}</td><td class="${c||''}">${v}</td></tr>`}
 const f=x=>x==null?'–':(+x).toFixed(Math.abs(x)<10?5:2);
